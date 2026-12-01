@@ -7,7 +7,9 @@ import initPaymentRouter from "./paymentRouter.js";
 import initRecordRouter from "./recordRouter.js";
 import initRoomRouter from "./roomRouter.js";
 import initStatsRouter from "./statsRouter.js";
+import initHealthRouter from "./healthRouter.js";
 let initAppRouter = (app) => {
+  initHealthRouter(app);
   initAuthRouter(app);
   initApartmentRouter(app);
   initHouseholdRouter(app);
