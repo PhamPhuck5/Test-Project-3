@@ -8,8 +8,11 @@ test("GET /healthz returns 200 with exact JSON status ok", async () => {
   initHealthRouter(app);
 
   const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+
   try {
     const address = server.address();
+    assert.ok(address && typeof address.port === "number");
     const response = await fetch(
       "http://127.0.0.1:" + address.port + "/healthz"
     );
@@ -22,14 +25,16 @@ test("GET /healthz returns 200 with exact JSON status ok", async () => {
     assert.deepEqual(body, { status: "ok" });
     assert.equal(Object.keys(body).length, 1);
   } finally {
-    await new Promise((resolve, reject) => {
-      server.close((error) => {
-        if (error) {
-          reject(error);
-        } else {
-          resolve();
-        }
+    if (server.listening) {
+      await new Promise((resolve, reject) => {
+        server.close((error) => {
+          if (error) {
+            reject(error);
+          } else {
+            resolve();
+          }
+        });
       });
-    });
+    }
   }
 });
